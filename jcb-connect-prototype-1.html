@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JCB Connect Prototype</title>
+<style>
+:root{--navy:#07263b;--yel:#f5c400;--cream:#f4efe7;--ink:#1c2a33;--mut:#5b6b75;--line:#dfd8cc;--ok:#1f8a4c;--warn:#c27a00;--bad:#c0392b;--bg:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#e9e5dd}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:70px}
+header{background:var(--navy);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:20px;letter-spacing:.2px}
+header h1 span{color:var(--yel)}
+header small{display:block;opacity:.7;font-size:11px;margin-top:2px;letter-spacing:.8px;text-transform:uppercase}
+.mode{display:flex;gap:6px;margin-top:10px}
+.mode button{flex:1;padding:8px;border:1px solid #ffffff44;background:transparent;color:#fff;border-radius:8px;font-weight:600;font-size:13px}
+.mode button.on{background:var(--yel);color:var(--navy);border-color:var(--yel)}
+main{padding:16px}
+h2{margin:0 0 4px;font-size:22px;color:var(--navy)}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.bar{height:4px;width:56px;background:var(--yel);border-radius:3px;margin:8px 0 14px}
+label{display:block;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}.chk input{width:auto}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;font-size:15px;margin-top:16px}
+.btn.y{background:var(--yel);color:var(--navy)}
+.btn.o{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.sm{display:inline-block;width:auto;padding:8px 14px;font-size:13px;margin:8px 6px 0 0}
+.btn.bad{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}
+.btn[disabled]{opacity:.4}
+.card{background:var(--cream);border-radius:12px;padding:14px;margin-bottom:12px}
+.card.w{background:#fff;border:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card h3{margin:0;font-size:16px;color:var(--navy)}
+.meta{font-size:13px;color:var(--mut);margin-top:3px}
+.price{font-weight:800;color:var(--navy);font-size:17px;text-align:right}
+.price small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;letter-spacing:.4px;text-transform:uppercase;color:#fff;white-space:nowrap}
+.b-Available,.b-Accepted,.b-Completed{background:var(--ok)}
+.b-Reserved,.b-Pending{background:var(--warn)}
+.b-Unavailable,.b-Cancelled,.b-Declined{background:var(--bad)}
+.b-Under-maintenance{background:#7a5af8}
+.b-Active{background:#1a73c9}
+.thumb{height:110px;border-radius:10px;background:linear-gradient(135deg,var(--yel),#e0a800);display:flex;align-items:center;justify-content:center;font-size:44px;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--cream);border-radius:10px;padding:12px}
+.tile b{display:block;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);margin-bottom:4px;font-weight:600}
+.tile span{font-size:14px;font-weight:600;color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700;width:40%}
+.sum{background:var(--navy);color:#fff;border-radius:12px;padding:14px;margin-top:14px}
+.sum div{display:flex;justify-content:space-between;padding:3px 0;font-size:14px}
+.sum .t{border-top:1px solid #ffffff44;margin-top:6px;padding-top:8px;font-weight:800;font-size:16px;color:var(--yel)}
+.steps{display:flex;gap:6px;margin-bottom:14px}
+.steps i{flex:1;height:4px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--yel)}
+.back{background:none;border:0;color:var(--navy);font-weight:700;padding:0 0 10px;font-size:14px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--line);display:flex;z-index:6}
+nav button{flex:1;padding:12px 4px;border:0;background:none;font-size:11px;font-weight:600;color:var(--mut)}
+nav button.on{color:var(--navy);box-shadow:inset 0 3px 0 var(--yel)}
+nav button em{display:block;font-style:normal;font-size:18px}
+.note{font-size:12px;color:var(--mut);text-align:center;padding:10px 16px 0}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;z-index:9}
+.hero{background:var(--navy);color:#fff;border-radius:14px;padding:20px;margin-bottom:16px}
+.hero h2{color:#fff;font-size:24px}.hero p{margin:6px 0 0;color:#ffffffcc;font-size:14px}
+.seg{display:flex;gap:6px;background:var(--cream);padding:4px;border-radius:10px;margin-top:6px}
+.seg button{flex:1;padding:10px;border:0;border-radius:8px;background:transparent;font-weight:700;font-size:13px;color:var(--mut)}
+.seg button.on{background:var(--navy);color:#fff}
+.lnk{background:none;border:0;color:#1a73c9;font-weight:600;font-size:13px;padding:0}
+.err{color:var(--bad);font-size:13px;margin-top:8px;min-height:16px}
+.who-out{background:none;border:1px solid #ffffff55;color:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600}
+.dot{position:absolute;top:6px;margin-left:6px;background:var(--bad);color:#fff;border-radius:99px;font-size:10px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>JCB <span>Connect</span></h1>
+  <small>Concept prototype</small>
+  <div id="who" style="display:none;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px"></div>
+  <div class="mode"><button id="mC" class="on">I need a machine</button><button id="mO">I own machines</button></div>
+</header>
+<main id="main"></main>
+<div class="note">Concept prototype for demonstration. Sample data only. Not affiliated with or endorsed by JCB.</div>
+<nav id="nav"></nav>
+</div>
+<script>
+const fmt=n=>'₹'+n.toLocaleString('en-IN');
+const iso=d=>d.toISOString().slice(0,10);
+const addDays=(s,n)=>{const d=new Date(s);d.setDate(d.getDate()+n);return iso(d)};
+const today=iso(new Date());
+const daysBetween=(a,b)=>Math.max(1,Math.round((new Date(b)-new Date(a))/864e5)+1);
+const cls=s=>s.replace(' ','-');
+
+const S={
+ role:'C',tab:'search',view:null,user:null,auth:{mode:'in',role:'C'},
+ q:{loc:'',type:'Any',from:addDays(today,1),to:addDays(today,3),op:false,searched:false},
+ sel:null,bk:{from:'',to:'',op:false,notes:''},
+ machines:[
+  {id:1,name:'JCB JS130 Excavator',type:'Excavator',emoji:'🚜',owner:'Sharma Earthmovers',area:'Pune',price:9500,opCost:1800,status:'Available',opName:'Ramesh K.',opExp:'9 yrs',cap:'13 t · 0.55 m³ bucket · 5.9 m dig depth',inspect:addDays(today,-6),svc:addDays(today,-40),next:addDays(today,50)},
+  {id:2,name:'JCB 3DX Backhoe Loader',type:'Backhoe',emoji:'🚧',owner:'Sharma Earthmovers',area:'Pune',price:6200,opCost:1500,status:'Available',opName:'Suresh P.',opExp:'6 yrs',cap:'76 hp · 1 m³ loader · 4.3 m dig depth',inspect:addDays(today,-12),svc:addDays(today,-25),next:addDays(today,65)},
+  {id:3,name:'JCB 531-70 Telehandler',type:'Telehandler',emoji:'🏗️',owner:'Patil Rentals',area:'Pune',price:8200,opCost:1700,status:'Available',opName:'Anil D.',opExp:'7 yrs',cap:'3.1 t lift · 7 m reach',inspect:addDays(today,-3),svc:addDays(today,-15),next:addDays(today,75)},
+  {id:4,name:'JCB JS205 Excavator',type:'Excavator',emoji:'🚜',owner:'Patil Rentals',area:'Mumbai',price:12800,opCost:2100,status:'Under maintenance',opName:'Vikram S.',opExp:'11 yrs',cap:'20 t · 0.9 m³ bucket · 6.7 m dig depth',inspect:addDays(today,-2),svc:today,next:addDays(today,90)},
+  {id:5,name:'JCB 3DX Super Backhoe',type:'Backhoe',emoji:'🚧',owner:'Deccan Infra Hire',area:'Mumbai',price:6800,opCost:1500,status:'Unavailable',opName:'Imran A.',opExp:'8 yrs',cap:'76 hp · 1 m³ loader · 4.4 m dig depth',inspect:addDays(today,-20),svc:addDays(today,-60),next:addDays(today,30)},
+  {id:6,name:'JCB 540-140 Telehandler',type:'Telehandler',emoji:'🏗️',owner:'Deccan Infra Hire',area:'Mumbai',price:9900,opCost:1900,status:'Available',opName:'Prakash N.',opExp:'10 yrs',cap:'4 t lift · 14 m reach',inspect:addDays(today,-8),svc:addDays(today,-30),next:addDays(today,60)}
+ ],
+ bookings:[
+  {id:101,mid:2,from:addDays(today,-5),to:addDays(today,-2),op:true,notes:'Foundation trenching, Hinjewadi',status:'Completed',cust:'You'},
+  {id:102,mid:3,from:addDays(today,6),to:addDays(today,9),op:false,notes:'Material lifting, Baner site',status:'Pending',cust:'Ajay Constructions'}
+ ],
+ nextId:200
+};
+(function seed(){
+ const cities=['Delhi','Bengaluru','Hyderabad','Chennai','Kolkata','Ahmedabad','Jaipur','Lucknow','Nagpur','Chandigarh'];
+ const owners=['Rao Heavy Equipment','Singh Earthmovers','Kumar Infra Rentals','Mehta Machinery Hire','Iyer Construction Rentals','Das Plant Hire','Reddy Equipment Co.','Verma Rentals','Joshi Earthworks','Gill Machinery Hire'];
+ const ops=['Ravi M.','Sunil T.','Karan B.','Mohan L.','Dinesh R.','Arjun P.','Faisal Q.','Gopal S.','Harish V.','Naveen C.'];
+ const types=[
+  {type:'Excavator',emoji:'🚜',names:['JCB JS130 Excavator','JCB JS205 Excavator','JCB JS81 Excavator'],price:9500,op:1800,cap:'13–20 t · 0.55–0.9 m³ bucket'},
+  {type:'Backhoe',emoji:'🚧',names:['JCB 3DX Backhoe Loader','JCB 3DX Super Backhoe','JCB 4DX Backhoe Loader'],price:6400,op:1500,cap:'76–100 hp · 1 m³ loader · 4.3 m dig depth'},
+  {type:'Telehandler',emoji:'🏗️',names:['JCB 531-70 Telehandler','JCB 540-140 Telehandler','JCB 535-95 Telehandler'],price:8400,op:1700,cap:'3–4 t lift · 7–14 m reach'}
+ ];
+ const sts=['Available','Available','Available','Available','Unavailable','Under maintenance','Available','Available','Available'];
+ let id=S.machines.length+1;
+ cities.forEach((c,ci)=>types.forEach((t,ti)=>{
+  const k=ci*3+ti,st=sts[k%sts.length];
+  S.machines.push({id:id++,name:t.names[(ci+ti)%3],type:t.type,emoji:t.emoji,owner:owners[ci],area:c,
+   price:Math.round((t.price+((ci*370+ti*210)%1800))/100)*100,opCost:t.op+(ci%3)*100,status:st,
+   opName:ops[(ci+ti)%10],opExp:(4+(k*3)%9)+' yrs',cap:t.cap,
+   inspect:addDays(today,-(2+k%14)),svc:addDays(today,-(10+k*3%50)),next:addDays(today,30+k*4%60)});
+ }));
+})();
+const CITIES=[...new Set(S.machines.map(m=>m.area))].sort();
+const M=id=>S.machines.find(m=>m.id===id);
+const reservedFor=(m,from,to)=>S.bookings.some(b=>b.mid===m.id&&['Accepted','Active'].includes(b.status)&&b.from<=to&&b.to>=from);
+const statusFor=(m,from,to)=>m.status!=='Available'?m.status:(reservedFor(m,from,to)?'Reserved':'Available');
+const total=(m,f,t,op)=>{const d=daysBetween(f,t);return{d,rent:d*m.price,opc:op?d*m.opCost:0}};
+const toast=t=>{const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)};
+const badge=s=>`<span class="badge b-${cls(s)}">${s}</span>`;
+
+function nav(){
+ const items=S.role==='C'?[['search','🔍','Search'],['trips','📋','My bookings']]:[['fleet','🚜','Fleet'],['requests','📥','Requests'],['maint','🔧','Maintenance']];
+ const pend=S.bookings.filter(b=>b.status==='Pending').length;
+ document.getElementById('nav').innerHTML=items.map(i=>`<button data-t="${i[0]}" class="${S.tab===i[0]&&!S.view?'on':''}"><em>${i[1]}</em>${i[2]}${i[0]==='requests'&&pend?`<span class="dot">${pend}</span>`:''}</button>`).join('');
+ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.view=null;render()});
+}
+function setRole(r){S.role=r;S.tab=r==='C'?'search':'fleet';S.view=null;mC.classList.toggle('on',r==='C');mO.classList.toggle('on',r==='O');render();scrollTo(0,0)}
+mC.onclick=()=>setRole('C');mO.onclick=()=>setRole('O');
+
+/* ---------- Customer ---------- */
+function vSearch(){
+ const q=S.q;
+ return `<h2>Find the right machine</h2><div class="bar"></div><p class="sub">Start with the job requirements.</p>
+ <label>Location</label><input id="loc" list="locs" placeholder="City, or leave blank for all" value="${q.loc}"><datalist id="locs">${CITIES.map(c=>`<option>${c}`).join('')}</datalist>
+ <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${CITIES.map(c=>`<button type="button" data-city="${c}" style="border:1px solid var(--line);background:${q.loc===c?'var(--yel)':'#fff'};border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;color:var(--navy)">${c}</button>`).join('')}</div>
+ <label>Equipment type</label><select id="type">${['Any','Excavator','Backhoe','Telehandler'].map(t=>`<option ${q.type===t?'selected':''}>${t}</option>`).join('')}</select>
+ <div class="row"><div><label>From</label><input type="date" id="from" min="${today}" value="${q.from}"></div><div><label>To</label><input type="date" id="to" min="${today}" value="${q.to}"></div></div>
+ <div class="chk"><input type="checkbox" id="op" ${q.op?'checked':''}><label style="margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)" for="op">Operator required</label></div>
+ <button class="btn y" id="go">View matching equipment</button>
+ ${q.searched?results():''}`;
+}
+function results(){
+ const q=S.q;
+ const list=S.machines.filter(m=>(q.type==='Any'||m.type===q.type)&&(!q.loc||m.area.toLowerCase().includes(q.loc.toLowerCase())));
+ if(!list.length)return `<div class="empty">No machines match. Try another location or type.</div>`;
+ list.sort((a,b)=>(statusFor(a,q.from,q.to)==='Available'?0:1)-(statusFor(b,q.from,q.to)==='Available'?0:1));
+ return `<h2 style="margin-top:24px;font-size:18px">${list.length} result${list.length>1?'s':''}</h2><p class="sub">${daysBetween(q.from,q.to)} day rental · status shown for your dates</p>`+list.map(m=>{
+  const st=statusFor(m,q.from,q.to),t=total(m,q.from,q.to,q.op);
+  return `<div class="card" data-m="${m.id}" style="cursor:pointer"><div class="top"><div><h3>${m.name}</h3><div class="meta">${m.owner} · ${m.area}</div><div style="margin-top:8px">${badge(st)}</div></div>
+  <div class="price">${fmt(m.price)}<small>per day</small></div></div>
+  <div class="meta" style="margin-top:8px">${q.op?`Operator ${fmt(m.opCost)}/day · `:'Operator optional · '}Est. total <b>${fmt(t.rent+t.opc)}</b></div></div>`}).join('');
+}
+function vProfile(){
+ const m=M(S.sel),q=S.q,st=statusFor(m,q.from,q.to),can=st==='Available';
+ return `<button class="back" id="bk">← Back to results</button>
+ <div class="thumb">${m.emoji}</div>
+ <div class="top"><h2 style="font-size:20px">${m.name}</h2>${badge(st)}</div>
+ <p class="sub">${m.owner} · ${m.area}</p>
+ <div class="grid2"><div class="tile"><b>Machine</b><span>${m.cap}</span></div><div class="tile"><b>Service area</b><span>${m.area} and nearby</span></div>
+ <div class="tile"><b>Operator</b><span>${m.opName} · ${m.opExp}</span></div><div class="tile"><b>Last inspection</b><span>${m.inspect}</span></div></div>
+ <table style="margin-top:14px"><tr><td>Rental price</td><td>${fmt(m.price)} / day</td></tr><tr><td>Operator cost</td><td>${fmt(m.opCost)} / day</td></tr><tr><td>Booking terms</td><td>Owner confirms within 24h. Free cancellation up to 48h before start.</td></tr></table>
+ ${can?`<button class="btn y" id="req">Request booking</button>`:`<button class="btn" disabled>${st==='Reserved'?'Reserved for these dates':'Not bookable right now'}</button><p class="sub" style="margin-top:8px;text-align:center">${st==='Under maintenance'?'Protected: machines under maintenance cannot be booked.':'Try different dates or another machine.'}</p>`}`;
+}
+function vBook(){
+ const m=M(S.sel),b=S.bk,t=total(m,b.from,b.to,b.op);
+ return `<button class="back" id="bk">← Back</button><div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+ <h2>Send booking request</h2><div class="bar"></div><p class="sub">${m.name} · ${m.owner}</p>
+ <div class="row"><div><label>From</label><input type="date" id="bf" min="${today}" value="${b.from}"></div><div><label>To</label><input type="date" id="bt" min="${today}" value="${b.to}"></div></div>
+ <div class="chk"><input type="checkbox" id="bo" ${b.op?'checked':''}><label style="margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)" for="bo">Include operator (${m.opName})</label></div>
+ <label>Job notes</label><textarea id="bn" rows="3" placeholder="Site address, work type, access notes">${b.notes}</textarea>
+ <div class="sum"><div><span>Rental × ${t.d} day${t.d>1?'s':''}</span><span>${fmt(t.rent)}</span></div><div><span>Operator</span><span>${fmt(t.opc)}</span></div><div class="t"><span>Estimated total</span><span>${fmt(t.rent+t.opc)}</span></div></div>
+ <button class="btn y" id="send">Send request to owner</button>`;
+}
+function vDone(){
+ const b=S.bookings.find(x=>x.id===S.view.id),m=M(b.mid);
+ return `<div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="empty" style="padding-top:10px"><div style="font-size:52px">✅</div><h2>Request sent</h2><p class="sub">${m.owner} has your request for ${m.name}.<br>${b.from} → ${b.to}</p></div>
+ <button class="btn" id="trips">Track in My bookings</button>
+ <button class="btn o" id="demo">Demo: switch to owner and respond</button>`;
+}
+function vTrips(){
+ const mine=S.bookings.filter(b=>b.cust==='You').sort((a,b)=>b.id-a.id);
+ const flow=['Pending','Accepted','Active','Completed'];
+ return `<h2>Customers always know what happens next</h2><div class="bar"></div>`+(mine.length?mine.map(b=>{const m=M(b.mid),t=total(m,b.from,b.to,b.op);
+  const idx=flow.indexOf(b.status);
+  const next={Pending:'Awaiting owner response.',Accepted:'Booking confirmed. Free cancellation until 48h before start.',Active:'Rental underway. Contact owner if needed.',Completed:'Job finished.',Cancelled:'Cancelled. Terms applied, no further action.',Declined:'Owner declined. Search for another machine.'}[b.status];
+  return `<div class="card w"><div class="top"><div><h3>${m.name}</h3><div class="meta">${m.owner} · ${b.from} → ${b.to}</div></div>${badge(b.status)}</div>
+  ${idx>=0?`<div class="steps" style="margin:10px 0 6px">${flow.map((f,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('')}</div>`:''}
+  <div class="meta">${next}</div><div class="meta">Total ${fmt(t.rent+t.opc)}${b.op?' incl. operator':''}</div>
+  <div>${['Pending','Accepted'].includes(b.status)?`<button class="btn sm bad" data-cancel="${b.id}">Cancel</button>`:''}<button class="btn sm o" data-contact="${b.id}">Contact owner</button></div></div>`}).join(''):`<div class="empty">No bookings yet. Search to get started.</div>`)+
+  `<div class="card"><div class="tile" style="background:#fff"><b>Notifications</b><span>Owner responses · schedule changes · cancellations · upcoming rentals</span></div></div>`;
+}
+
+/* ---------- Owner ---------- */
+function vFleet(){
+ return `<h2>Owners manage the fleet from one dashboard</h2><div class="bar"></div>`+S.machines.map(m=>`
+ <div class="card"><div class="top"><div><h3>${m.name}</h3><div class="meta">${m.area} · ${fmt(m.price)}/day · operator ${fmt(m.opCost)}/day</div></div>${badge(m.status)}</div>
+ <div style="margin-top:8px"><button class="btn sm ${m.status==='Available'?'o':''}" data-tog="${m.id}">${m.status==='Available'?'Mark unavailable':'Mark available'}</button></div></div>`).join('')+
+ `<button class="btn y" id="addm">+ Add machine</button><div id="addf"></div>`;
+}
+function vAdd(){
+ return `<div class="card w" style="margin-top:12px"><label style="margin-top:0">Model</label><input id="an" placeholder="e.g. JCB 3DX Backhoe Loader">
+ <label>Type</label><select id="at"><option>Excavator<option>Backhoe<option>Telehandler</select>
+ <div class="row"><div><label>Price / day (₹)</label><input id="ap" type="number" value="7000"></div><div><label>Service area</label><input id="aa" placeholder="Pune"></div></div>
+ <button class="btn" id="asave">Save listing</button></div>`;
+}
+function vReq(){
+ const list=S.bookings.slice().sort((a,b)=>(a.status==='Pending'?0:1)-(b.status==='Pending'?0:1)||b.id-a.id);
+ return `<h2>Respond without losing context</h2><div class="bar"></div>`+list.map(b=>{const m=M(b.mid),t=total(m,b.from,b.to,b.op);
+ return `<div class="card w"><div class="top"><div><h3>${m.name}</h3><div class="meta">${b.cust} · ${b.from} → ${b.to}</div></div>${badge(b.status)}</div>
+ <div class="meta" style="margin-top:6px">${b.op?'With operator '+m.opName:'No operator'} · ${fmt(t.rent+t.opc)}</div><div class="meta">“${b.notes||'No notes'}”</div>
+ <div>${b.status==='Pending'?`<button class="btn sm y" data-acc="${b.id}">Accept</button><button class="btn sm bad" data-dec="${b.id}">Decline</button>`:''}
+ ${b.status==='Accepted'?`<button class="btn sm" data-start="${b.id}">Start rental</button>`:''}${b.status==='Active'?`<button class="btn sm" data-fin="${b.id}">Mark completed</button>`:''}
+ <button class="btn sm o" data-call="${b.id}">Contact customer</button></div></div>`}).join('');
+}
+function vMaint(){
+ return `<h2>Maintenance status protects every booking</h2><div class="bar"></div><p class="sub">Machines under maintenance or unavailable cannot be booked.</p>`+S.machines.map(m=>`
+ <div class="card w"><div class="top"><h3>${m.name}</h3>${badge(m.status)}</div>
+ <table style="margin-top:8px"><tr><td>Inspection</td><td>${m.inspect}</td></tr><tr><td>Last service</td><td>${m.svc}</td></tr><tr><td>Next service</td><td>${m.next}</td></tr></table>
+ <button class="btn sm ${m.status==='Under maintenance'?'y':'o'}" data-mt="${m.id}">${m.status==='Under maintenance'?'Return to service':'Log breakdown / start service'}</button>
+ <button class="btn sm o" data-insp="${m.id}">Log inspection today</button></div>`).join('');
+}
+
+/* ---------- Render & events ---------- */
+function vSign(){
+ const a=S.auth,up=a.mode==='up';
+ return `<div class="hero"><h2>${up?'Create your account':'Welcome back'}</h2><p>Find the right construction machine, confirm the booking, and keep every job moving.</p></div>
+ <label style="margin-top:0">I am a</label>
+ <div class="seg"><button data-r="C" class="${a.role==='C'?'on':''}">Customer</button><button data-r="O" class="${a.role==='O'?'on':''}">Machine owner</button></div>
+ ${up?`<label>Full name</label><input id="su-name" autocomplete="name" placeholder="Your name">`:''}
+ ${up&&a.role==='O'?`<label>Business name</label><input id="su-biz" placeholder="e.g. Sharma Earthmovers">`:''}
+ <label>Mobile number or email</label><input id="su-id" autocomplete="username" placeholder="98765 43210 or you@email.com">
+ <label>Password</label><input id="su-pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'At least 6 characters':'Enter password'}">
+ <div style="text-align:right;margin-top:6px">${up?'':'<button class="lnk" id="forgot">Forgot password?</button>'}</div>
+ <div class="err" id="err"></div>
+ <button class="btn y" id="sgo" style="margin-top:6px">${up?'Create account':'Sign in'}</button>
+ <button class="btn o" id="sdemo">Continue with demo account</button>
+ <p class="sub" style="text-align:center;margin-top:16px">${up?'Already registered?':'New to JCB Connect?'} <button class="lnk" id="sswap">${up?'Sign in':'Create an account'}</button></p>
+ <p class="note" style="padding:0">Demo only. No real accounts exist, so please don’t enter a real password.</p>`;
+}
+function signIn(name,role){
+ S.user={name,role};S.auth={mode:'in',role};
+ setRole(role);toast('Signed in as '+name);scrollTo(0,0);
+}
+function bindSign(){
+ document.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{S.auth.role=e.dataset.r;render()});
+ $('sswap').onclick=()=>{S.auth.mode=S.auth.mode==='in'?'up':'in';render()};
+ if($('forgot'))$('forgot').onclick=()=>toast('Reset link sent (demo)');
+ $('sdemo').onclick=()=>signIn(S.auth.role==='O'?'Demo Owner':'Demo Customer',S.auth.role);
+ $('sgo').onclick=()=>{
+  const id=$('su-id').value.trim(),pw=$('su-pw').value,up=S.auth.mode==='up',err=$('err');
+  const ok=/^\S+@\S+\.\S+$/.test(id)||/^[+\d][\d\s-]{8,}$/.test(id);
+  if(up&&!$('su-name').value.trim())return err.textContent='Enter your name.';
+  if(!ok)return err.textContent='Enter a valid mobile number or email.';
+  if(pw.length<6)return err.textContent='Password must be at least 6 characters.';
+  const nm=up?$('su-name').value.trim():(id.includes('@')?id.split('@')[0]:'User '+id.replace(/\D/g,'').slice(-4));
+  signIn(nm,S.auth.role);
+ };
+ ['su-id','su-pw'].forEach(i=>$(i).onkeydown=e=>{if(e.key==='Enter')$('sgo').click()});
+}
+function render(){
+ const who=$('who'),modeBar=document.querySelector('.mode');
+ if(!S.user){modeBar.style.display='none';who.style.display='none';$('nav').style.display='none';main.innerHTML=vSign();bindSign();return}
+ modeBar.style.display='flex';$('nav').style.display='flex';who.style.display='flex';
+ who.innerHTML=`<span>👤 ${S.user.name} · ${S.user.role==='O'?'Owner':'Customer'}</span><button class="who-out" id="out">Sign out</button>`;
+ $('out').onclick=()=>{S.user=null;S.view=null;S.auth={mode:'in',role:S.role};render();scrollTo(0,0)};
+ let h='';
+ if(S.role==='C'){
+  if(S.view?.name==='profile')h=vProfile();else if(S.view?.name==='book')h=vBook();else if(S.view?.name==='done')h=vDone();
+  else h=S.tab==='trips'?vTrips():vSearch();
+ }else h=S.tab==='requests'?vReq():S.tab==='maint'?vMaint():vFleet();
+ main.innerHTML=h;nav();bind();
+}
+const $=id=>document.getElementById(id);
+function bind(){
+ if($('go'))$('go').onclick=()=>{const q=S.q;q.loc=$('loc').value.trim();q.type=$('type').value;q.from=$('from').value||q.from;q.to=$('to').value||q.from;if(q.to<q.from)q.to=q.from;q.op=$('op').checked;q.searched=true;render();$('go')&&$('go').scrollIntoView({behavior:'smooth'})};
+ document.querySelectorAll('[data-city]').forEach(e=>e.onclick=()=>{$('loc').value=S.q.loc===e.dataset.city?'':e.dataset.city;$('go').click()});
+ document.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{S.sel=+e.dataset.m;S.view={name:'profile'};render();scrollTo(0,0)});
+ if($('bk'))$('bk').onclick=()=>{S.view=S.view.name==='book'?{name:'profile'}:null;render()};
+ if($('req'))$('req').onclick=()=>{S.bk={from:S.q.from,to:S.q.to,op:S.q.op,notes:''};S.view={name:'book'};render();scrollTo(0,0)};
+ if($('send'))$('send').onclick=()=>{S.bk={from:$('bf').value,to:$('bt').value,op:$('bo').checked,notes:$('bn').value};if(S.bk.to<S.bk.from)return toast('End date is before start date');
+  const b={id:S.nextId++,mid:S.sel,...S.bk,status:'Pending',cust:'You'};S.bookings.push(b);S.view={name:'done',id:b.id};render();scrollTo(0,0)};
+ ['bf','bt','bo'].forEach(i=>{if($(i))$(i).onchange=()=>{S.bk={from:$('bf').value,to:$('bt').value,op:$('bo').checked,notes:$('bn').value};if(S.bk.to<S.bk.from)S.bk.to=S.bk.from;render()}});
+ if($('trips'))$('trips').onclick=()=>{S.view=null;S.tab='trips';render()};
+ if($('demo'))$('demo').onclick=()=>{S.view=null;setRole('O');S.tab='requests';render()};
+ document.querySelectorAll('[data-cancel]').forEach(e=>e.onclick=()=>{S.bookings.find(b=>b.id==e.dataset.cancel).status='Cancelled';toast('Booking cancelled');render()});
+ document.querySelectorAll('[data-contact]').forEach(e=>e.onclick=()=>toast('Message thread opened with owner'));
+ document.querySelectorAll('[data-call]').forEach(e=>e.onclick=()=>toast('Message thread opened with customer'));
+ const setB=(a,s,msg)=>document.querySelectorAll(`[data-${a}]`).forEach(e=>e.onclick=()=>{S.bookings.find(b=>b.id==e.dataset[a]).status=s;toast(msg);render()});
+ setB('acc','Accepted','Accepted. Customer notified.');setB('dec','Declined','Declined. Customer notified.');setB('start','Active','Rental started');setB('fin','Completed','Rental completed');
+ document.querySelectorAll('[data-tog]').forEach(e=>e.onclick=()=>{const m=M(+e.dataset.tog);m.status=m.status==='Available'?'Unavailable':'Available';render()});
+ document.querySelectorAll('[data-mt]').forEach(e=>e.onclick=()=>{const m=M(+e.dataset.mt);if(m.status==='Under maintenance'){m.status='Available';m.svc=today}else m.status='Under maintenance';toast('Status: '+m.status);render()});
+ document.querySelectorAll('[data-insp]').forEach(e=>e.onclick=()=>{M(+e.dataset.insp).inspect=today;toast('Inspection logged');render()});
+ if($('addm'))$('addm').onclick=()=>{$('addf').innerHTML=vAdd();$('asave').onclick=()=>{const n=$('an').value.trim();if(!n)return toast('Enter a model name');
+  S.machines.push({id:S.machines.length+1,name:n,type:$('at').value,emoji:'🚜',owner:'Your fleet',area:$('aa').value||'Pune',price:+$('ap').value||7000,opCost:1600,status:'Available',opName:'To assign',opExp:'—',cap:'Details to add',inspect:today,svc:today,next:addDays(today,90)});toast('Listing added');render()}};
+}
+render();
+</script>
+</body>
+</html>
